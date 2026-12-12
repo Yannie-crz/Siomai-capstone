@@ -1543,6 +1543,8 @@ export function Dispatch() {
                             −
                           </button>
                           <input
+                            id="dispatch-input-1"
+                            name="dispatch_input_1"
                             type="text"
                             inputMode="numeric"
                             pattern="[0-9]*"
@@ -1585,6 +1587,8 @@ export function Dispatch() {
                             −
                           </button>
                           <input
+                            id="dispatch-input-2"
+                            name="dispatch_input_2"
                             type="text"
                             inputMode="numeric"
                             pattern="[0-9]*"
@@ -1627,6 +1631,8 @@ export function Dispatch() {
                             −
                           </button>
                           <input
+                            id="dispatch-input-3"
+                            name="dispatch_input_3"
                             type="text"
                             inputMode="numeric"
                             pattern="[0-9]*"
@@ -2702,6 +2708,8 @@ export function Dispatch() {
                         <div key={item.itemName} className="p-3 border rounded-lg space-y-3">
                           <div className="flex items-start gap-3">
                             <input
+                              id="dispatch-input-4"
+                              name="dispatch_input_4"
                               type="checkbox"
                               checked={itemChecks[item.itemName] ?? true}
                               disabled={isUnavailable || isRequired}

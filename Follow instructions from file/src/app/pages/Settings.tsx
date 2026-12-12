@@ -770,6 +770,8 @@ export function Settings() {
                     </div>
                     <div className="relative">
                       <input
+                        id="settings-input-1"
+                        name="settings_input_1"
                         type={f.type}
                         value={profile[f.key]}
                         disabled={f.disabled}
@@ -876,6 +878,8 @@ export function Settings() {
                 <h4 className={`font-semibold ${isDark ? 'text-gray-300' : 'text-gray-700'} text-sm`}>Add New Vendor Account</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <input
+                    id="settings-input-2"
+                    name="settings_input_2"
                     type="text"
                     placeholder="Vendor Name"
                     value={newVendor.name}
@@ -883,6 +887,8 @@ export function Settings() {
                     className={`px-3 py-2.5 rounded-xl border ${isDark ? 'border-slate-800 bg-slate-800 text-white placeholder-gray-400' : 'border-gray-200 bg-gray-50 text-gray-800'} text-sm focus:outline-none focus:ring-2 focus:ring-orange-500`}
                   />
                   <input
+                    id="settings-input-3"
+                    name="settings_input_3"
                     type="email"
                     placeholder="Email Address"
                     value={newVendor.email}
@@ -890,6 +896,8 @@ export function Settings() {
                     className={`px-3 py-2.5 rounded-xl border ${isDark ? 'border-slate-800 bg-slate-800 text-white placeholder-gray-400' : 'border-gray-200 bg-gray-50 text-gray-800'} text-sm focus:outline-none focus:ring-2 focus:ring-orange-500`}
                   />
                   <input
+                    id="settings-input-4"
+                    name="settings_input_4"
                     type="tel"
                     placeholder="Phone Number (optional)"
                     value={newVendor.phone}
@@ -907,6 +915,8 @@ export function Settings() {
                   </div>
                   <div>
                     <input
+                      id="settings-input-5"
+                      name="settings_input_5"
                       type="password"
                       placeholder="Password (min 6 characters)"
                       value={newVendor.password}
@@ -932,6 +942,8 @@ export function Settings() {
                   </div>
                   <div>
                     <input
+                      id="settings-input-6"
+                      name="settings_input_6"
                       type="password"
                       placeholder="Confirm Password"
                       value={newVendor.passwordConfirm}
@@ -1053,8 +1065,10 @@ export function Settings() {
                   { label: "Operating Address", key: "address" as const },
                 ].map((f) => (
                   <div key={f.key}>
-                    <label className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>{f.label}</label>
+                    <label htmlFor="settings-input-7" className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>{f.label}</label>
                     <input
+                      id="settings-input-7"
+                      name="settings_input_7"
                       type="text"
                       value={business[f.key]}
                       onChange={(e) => setBusiness({ ...business, [f.key]: e.target.value })}
@@ -1103,10 +1117,12 @@ export function Settings() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                   <div className="sm:col-span-6">
-                    <label className={`text-xs font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>
+                    <label htmlFor="settings-input-8" className={`text-xs font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>
                       Cart Code / Name (e.g. Cart-00)
                     </label>
                     <input
+                      id="settings-input-8"
+                      name="settings_input_8"
                       type="text"
                       value={cartNameToAdd}
                       placeholder="e.g. Cart-00, CART-06"
@@ -1115,10 +1131,12 @@ export function Settings() {
                     />
                   </div>
                   <div className="sm:col-span-3">
-                    <label className={`text-xs font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>
+                    <label htmlFor="settings-input-9" className={`text-xs font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>
                       Batch Qty
                     </label>
                     <input
+                      id="settings-input-9"
+                      name="settings_input_9"
                       type="text"
                       inputMode="numeric"
                       value={cartCountToAdd === 0 ? "" : cartCountToAdd}
@@ -1248,10 +1266,12 @@ export function Settings() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                     <div>
-                      <label className={`text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-gray-600'} block mb-1`}>
+                      <label htmlFor="settings-input-10" className={`text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-gray-600'} block mb-1`}>
                         Bundle Display Name
                       </label>
                       <input
+                        id="settings-input-10"
+                        name="settings_input_10"
                         type="text"
                         value={promoForm.promoName}
                         onChange={(e) => setPromoForm({ ...promoForm, promoName: e.target.value })}
@@ -1262,10 +1282,12 @@ export function Settings() {
                       />
                     </div>
                     <div>
-                      <label className={`text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-gray-600'} block mb-1`}>
+                      <label htmlFor="settings-input-11" className={`text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-gray-600'} block mb-1`}>
                         Bundle Quantity (Pieces)
                       </label>
                       <input
+                        id="settings-input-11"
+                        name="settings_input_11"
                         type="number"
                         min={1}
                         max={50}
@@ -1277,10 +1299,12 @@ export function Settings() {
                       />
                     </div>
                     <div>
-                      <label className={`text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-gray-600'} block mb-1`}>
+                      <label htmlFor="settings-input-12" className={`text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-gray-600'} block mb-1`}>
                         Bundle Price (₱)
                       </label>
                       <input
+                        id="settings-input-12"
+                        name="settings_input_12"
                         type="number"
                         min={0}
                         step="any"
@@ -1292,10 +1316,12 @@ export function Settings() {
                       />
                     </div>
                     <div>
-                      <label className={`text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-gray-600'} block mb-1`}>
+                      <label htmlFor="settings-input-13" className={`text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-gray-600'} block mb-1`}>
                         Eligible Category
                       </label>
                       <input
+                        id="settings-input-13"
+                        name="settings_input_13"
                         type="text"
                         value={promoForm.eligibleCategory}
                         onChange={(e) => setPromoForm({ ...promoForm, eligibleCategory: e.target.value })}
@@ -1534,16 +1560,20 @@ export function Settings() {
 
               <div className="space-y-4">
                 <div>
-                  <label className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>Current Password</label>
-                  <input type="password" placeholder="Enter current password"
+                  <label htmlFor="settings-input-14" className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>Current Password</label>
+                  <input
+                    id="settings-input-14"
+                    name="settings_input_14" type="password" placeholder="Enter current password"
                     value={password.current}
                     onChange={(e) => setPassword({ ...password, current: e.target.value })}
                     className={`w-full px-3 py-2.5 rounded-xl border ${isDark ? 'border-slate-800 bg-slate-800 text-white placeholder-gray-400' : 'border-gray-200 bg-gray-50 text-gray-800'} text-sm focus:outline-none focus:ring-2 ${isDark ? 'focus:ring-orange-500' : 'focus:ring-orange-400'}`} />
                 </div>
                 <div>
-                  <label className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>New Password</label>
+                  <label htmlFor="settings-input-15" className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>New Password</label>
                   <div className="relative">
-                    <input type={showPassword ? "text" : "password"} placeholder="Enter new password (min 6 characters)"
+                    <input
+                      id="settings-input-15"
+                      name="settings_input_15" type={showPassword ? "text" : "password"} placeholder="Enter new password (min 6 characters)"
                       value={password.newPass}
                       onChange={(e) => setPassword({ ...password, newPass: e.target.value })}
                       className={`w-full px-3 py-2.5 pr-10 rounded-xl border ${
@@ -1584,8 +1614,10 @@ export function Settings() {
                   )}
                 </div>
                 <div>
-                  <label className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>Confirm New Password</label>
-                  <input type="password" placeholder="Confirm new password"
+                  <label htmlFor="settings-input-16" className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'} block mb-1`}>Confirm New Password</label>
+                  <input
+                    id="settings-input-16"
+                    name="settings_input_16" type="password" placeholder="Confirm new password"
                     value={password.confirm}
                     onChange={(e) => setPassword({ ...password, confirm: e.target.value })}
                     className={`w-full px-3 py-2.5 rounded-xl border ${
@@ -1716,6 +1748,8 @@ export function Settings() {
                 </div>
                 <div className="relative">
                   <input
+                    id="settings-input-17"
+                    name="settings_input_17"
                     type={showVendorNewPassword ? "text" : "password"}
                     value={vendorNewPassword}
                     onChange={(e) => setVendorNewPassword(e.target.value)}

@@ -137,9 +137,16 @@ const getFreshnessMeta = (
   };
 };
 
+const getCalendarDaysUntil = (dateStr: string): number => {
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const target = new Date(dateStr + 'T00:00:00');
+  return Math.round((target.getTime() - todayStart.getTime()) / 86400000);
+};
+
 const getExpiryMeta = (expDate: string | null | undefined, isDark: boolean = false) => {
   if (!expDate) return null;
-  const days = Math.floor((new Date(expDate + 'T00:00:00').getTime() - Date.now()) / 86400000);
+  const days = getCalendarDaysUntil(expDate);
   if (days < 0) {
     return {
       label: `Expired (${Math.abs(days)}d ago)`,
@@ -471,10 +478,11 @@ export function Inventory() {
 
   const displayInventory = isVendor ? vendorDispatchItems : inventory;
 
-  const today = new Date().toISOString().split('T')[0];
+  const nowLocal = new Date();
+  const today = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
   const expiringSoonCount = inventory.filter((i) => {
     if (!i.expirationDate || i.isActive === false) return false;
-    const days = Math.floor((new Date(i.expirationDate + 'T00:00:00').getTime() - Date.now()) / 86400000);
+    const days = getCalendarDaysUntil(i.expirationDate);
     return days <= 7;
   }).length;
 
@@ -641,9 +649,7 @@ export function Inventory() {
 
       // 2. Commissary Fresh / Frozen Batch Expiring Soon (<= 7 days) or Passed Date
       if (item.expirationDate) {
-        const expTime = new Date(item.expirationDate + 'T00:00:00').getTime();
-        const diffMs = expTime - new Date(today + 'T00:00:00').getTime();
-        const days = Math.floor(diffMs / 86400000);
+        const days = getCalendarDaysUntil(item.expirationDate);
 
         if (days <= 7) {
           const qtyAtRisk = comp.hasReturns ? comp.freshQty : stock;
@@ -989,7 +995,7 @@ export function Inventory() {
     } else if (filterStatus === "expiring") {
       if (!i.expirationDate) matchStatus = false;
       else {
-        const days = Math.floor((new Date(i.expirationDate + 'T00:00:00').getTime() - Date.now()) / 86400000);
+        const days = getCalendarDaysUntil(i.expirationDate);
         matchStatus = days <= 7;
       }
     } else if (filterStatus === "returned") {
@@ -1340,6 +1346,8 @@ export function Inventory() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
             <input
+              id="inventory-input-1"
+              name="inventory_input_1"
               type="text"
               placeholder="Search items..."
               value={search}
@@ -1448,6 +1456,8 @@ export function Inventory() {
                       {isEditing ? (
                         <div className="space-y-1.5 w-full">
                           <input
+                            id="inventory-input-2"
+                            name="inventory_input_2"
                             type="text"
                             value={editValues.name ?? item.name}
                             onChange={(e) => setEditValues({ ...editValues, name: e.target.value })}
@@ -1455,6 +1465,8 @@ export function Inventory() {
                             placeholder="Product name"
                           />
                           <select
+                            id="inventory-select-3"
+                            name="inventory_select_3"
                             value={editValues.category ?? item.category}
                             onChange={(e) => setEditValues({ ...editValues, category: e.target.value })}
                             className="text-xs px-2 py-1 rounded-lg border border-orange-300 bg-white dark:bg-slate-900"
@@ -1535,33 +1547,34 @@ export function Inventory() {
                   </div>
 
                   {/* Date badges — compact row */}
-                  {(item.manufacturingDate || item.expirationDate || item.releasedDate || getItemStockComposition(currentItem).hasReturns) && (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] text-gray-500 dark:text-gray-400">
-                      {item.manufacturingDate && (
-                        <span className="flex items-center gap-1">
-                          <span className="text-gray-400 dark:text-gray-500 font-medium">Batch</span>
-                          <FreshnessBadge mfgDate={item.manufacturingDate} category={item.category} currentStock={item.currentStock} isDark={isDark} />
-                        </span>
-                      )}
-                      {item.expirationDate && (
-                        <>
-                          {item.manufacturingDate && <span className="text-gray-300 dark:text-gray-700">·</span>}
+                  {(() => {
+                    const comp = getItemStockComposition(currentItem);
+                    const showFreshDates = !(comp.hasReturns && comp.freshQty === 0);
+                    if (!(item.manufacturingDate || item.expirationDate || item.releasedDate || comp.hasReturns)) return null;
+                    return (
+                      <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+                        {showFreshDates && item.manufacturingDate && (
                           <span className="flex items-center gap-1">
-                            <span className="text-gray-400 dark:text-gray-500 font-medium">Expiry</span>
-                            <ExpiryBadge expDate={item.expirationDate} currentStock={item.currentStock} isDark={isDark} />
+                            <span className="text-gray-400 dark:text-gray-500 font-medium">Batch</span>
+                            <FreshnessBadge mfgDate={item.manufacturingDate} category={item.category} currentStock={item.currentStock} isDark={isDark} />
                           </span>
-                        </>
-                      )}
-                      {item.releasedDate && (
-                        <>
-                          {(item.manufacturingDate || item.expirationDate) && <span className="text-gray-300 dark:text-gray-700">·</span>}
-                          <span>Rel: {item.releasedDate}</span>
-                        </>
-                      )}
-                      {(() => {
-                        const comp = getItemStockComposition(currentItem);
-                        if (!comp.hasReturns) return null;
-                        return (
+                        )}
+                        {showFreshDates && item.expirationDate && (
+                          <>
+                            {item.manufacturingDate && <span className="text-gray-300 dark:text-gray-700">·</span>}
+                            <span className="flex items-center gap-1">
+                              <span className="text-gray-400 dark:text-gray-500 font-medium">Expiry</span>
+                              <ExpiryBadge expDate={item.expirationDate} currentStock={item.currentStock} isDark={isDark} />
+                            </span>
+                          </>
+                        )}
+                        {item.releasedDate && (
+                          <>
+                            {showFreshDates && (item.manufacturingDate || item.expirationDate) && <span className="text-gray-300 dark:text-gray-700">·</span>}
+                            <span>Rel: {item.releasedDate}</span>
+                          </>
+                        )}
+                        {comp.hasReturns && (
                           <div className="w-full mt-1 flex items-center gap-1.5 flex-wrap">
                             <button
                               type="button"
@@ -1578,16 +1591,18 @@ export function Inventory() {
                               <span>Ret. Exp: {comp.returnedExpiryLabel} (FIFO 1st Out)</span>
                             </span>
                           </div>
-                        );
-                      })()}
-                    </div>
-                  )}
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-gray-600 dark:text-gray-400">
                     <div>
                       <p className="text-[11px] text-gray-400 dark:text-gray-500">Current</p>
                       {isEditing ? (
                         <input
+                          id="inventory-input-4"
+                          name="inventory_input_4"
                           type="text"
                           inputMode="numeric"
                           value={editValues.currentStock === undefined || editValues.currentStock === 0 ? "" : editValues.currentStock}
@@ -1608,6 +1623,8 @@ export function Inventory() {
                       <p className="text-[11px] text-gray-400 dark:text-gray-500">Reorder</p>
                       {isEditing ? (
                         <input
+                          id="inventory-input-5"
+                          name="inventory_input_5"
                           type="text"
                           inputMode="numeric"
                           value={editValues.reorderLevel === undefined || editValues.reorderLevel === 0 ? "" : editValues.reorderLevel}
@@ -1627,6 +1644,8 @@ export function Inventory() {
                       <p className="text-[11px] text-gray-400 dark:text-gray-500">Unit Price</p>
                       {isEditing ? (
                         <input
+                          id="inventory-input-6"
+                          name="inventory_input_6"
                           type="text"
                           inputMode="numeric"
                           value={editValues.price === undefined || editValues.price === 0 ? "" : editValues.price}
@@ -1642,15 +1661,15 @@ export function Inventory() {
                       <>
                         <div className="col-span-2">
                           <p className="text-[11px] text-gray-400 dark:text-gray-500">Manufacturing Date</p>
-                          <input type="date" value={(editValues as any).manufacturingDate || ""} max={today} onChange={(e) => setEditValues({ ...editValues, manufacturingDate: e.target.value || null } as any)} className="mt-1 w-full px-2 py-1.5 rounded-lg border border-orange-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
+                          <input id="inventory-input-7" name="inventory_input_7" type="date" value={(editValues as any).manufacturingDate || ""} max={today} onChange={(e) => setEditValues({ ...editValues, manufacturingDate: e.target.value || null } as any)} className="mt-1 w-full px-2 py-1.5 rounded-lg border border-orange-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
                         </div>
                         <div className="col-span-2">
                           <p className="text-[11px] text-gray-400 dark:text-gray-500">Expiration / Best Before</p>
-                          <input type="date" value={(editValues as any).expirationDate || ""} onChange={(e) => setEditValues({ ...editValues, expirationDate: e.target.value || null } as any)} className="mt-1 w-full px-2 py-1.5 rounded-lg border border-orange-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
+                          <input id="inventory-input-8" name="inventory_input_8" type="date" value={(editValues as any).expirationDate || ""} onChange={(e) => setEditValues({ ...editValues, expirationDate: e.target.value || null } as any)} className="mt-1 w-full px-2 py-1.5 rounded-lg border border-orange-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
                         </div>
                         <div className="col-span-2">
                           <p className="text-[11px] text-gray-400 dark:text-gray-500">Released Date</p>
-                          <input type="date" value={(editValues as any).releasedDate || ""} max={today} onChange={(e) => setEditValues({ ...editValues, releasedDate: e.target.value || null } as any)} className="mt-1 w-full px-2 py-1.5 rounded-lg border border-orange-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
+                          <input id="inventory-input-9" name="inventory_input_9" type="date" value={(editValues as any).releasedDate || ""} max={today} onChange={(e) => setEditValues({ ...editValues, releasedDate: e.target.value || null } as any)} className="mt-1 w-full px-2 py-1.5 rounded-lg border border-orange-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
                         </div>
                       </>
                     )}
@@ -1780,6 +1799,8 @@ export function Inventory() {
                         <div className="min-w-0">
                           {isEditing ? (
                             <input
+                              id="inventory-input-10"
+                              name="inventory_input_10"
                               type="text"
                               value={editValues.name ?? item.name}
                               onChange={(e) => setEditValues({ ...editValues, name: e.target.value })}
@@ -1840,6 +1861,8 @@ export function Inventory() {
                     <td className="px-2.5 py-2.5 align-middle whitespace-nowrap">
                       {isEditing ? (
                         <select
+                          id="inventory-select-11"
+                          name="inventory_select_11"
                           value={editValues.category ?? item.category}
                           onChange={(e) => setEditValues({ ...editValues, category: e.target.value })}
                           className="text-xs px-2 py-1 rounded-lg border border-orange-300 bg-white dark:bg-slate-900"
@@ -1863,6 +1886,8 @@ export function Inventory() {
                     <td className="px-2.5 py-2.5 align-middle">
                       {isEditing ? (
                         <input
+                          id="inventory-input-12"
+                          name="inventory_input_12"
                           type="text"
                           inputMode="numeric"
                           value={editValues.currentStock === undefined || editValues.currentStock === 0 ? "" : editValues.currentStock}
@@ -1891,6 +1916,8 @@ export function Inventory() {
                     <td className="px-2 py-2.5 align-middle text-center">
                       {isEditing ? (
                         <input
+                          id="inventory-input-13"
+                          name="inventory_input_13"
                           type="text"
                           inputMode="numeric"
                           value={editValues.reorderLevel === undefined || editValues.reorderLevel === 0 ? "" : editValues.reorderLevel}
@@ -1905,6 +1932,8 @@ export function Inventory() {
                     <td className="px-2.5 py-2.5 align-middle whitespace-nowrap">
                       {isEditing ? (
                         <input
+                          id="inventory-input-14"
+                          name="inventory_input_14"
                           type="text"
                           inputMode="numeric"
                           value={editValues.price === undefined || editValues.price === 0 ? "" : editValues.price}
@@ -1918,65 +1947,77 @@ export function Inventory() {
                     </td>
                     <td className="px-2.5 py-2.5 align-middle whitespace-nowrap">
                       {isEditing ? (
-                        <input type="date" value={(editValues as any).manufacturingDate || ""} max={today} onChange={(e) => setEditValues({ ...editValues, manufacturingDate: e.target.value || null } as any)} className="w-32 px-1.5 py-1 rounded-lg border border-orange-300 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
+                        <input id="inventory-input-15" name="inventory_input_15" type="date" value={(editValues as any).manufacturingDate || ""} max={today} onChange={(e) => setEditValues({ ...editValues, manufacturingDate: e.target.value || null } as any)} className="w-32 px-1.5 py-1 rounded-lg border border-orange-300 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
                       ) : (
-                        <div className="flex flex-col items-center min-w-[100px]">
-                          {item.manufacturingDate ? (
-                            <FreshnessBadge mfgDate={item.manufacturingDate} category={item.category} currentStock={item.currentStock} isDark={isDark} />
-                          ) : (
-                            <span className={`text-xs ${isDark ? 'text-gray-600' : 'text-gray-300'}`}>—</span>
-                          )}
-                          {item.manufacturingDate && <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 w-full text-center font-mono tracking-tight">{item.manufacturingDate}</p>}
-                          {(() => {
-                            const comp = getItemStockComposition(currentItem);
-                            if (!comp.hasReturns) return null;
-                            return (
-                              <button
-                                type="button"
-                                onClick={() => setInspectReturnItem({ item: currentItem, comp })}
-                                className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-indigo-50/80 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
-                                title={`Returned on ${comp.lastDate || 'Recent'} from ${comp.lastCart || 'Cart'}. Click to inspect return details.`}
-                              >
-                                <RotateCcw className="w-2.5 h-2.5 text-indigo-500 shrink-0" />
-                                <span className="truncate max-w-[110px]">Ret: {comp.lastDate ? comp.lastDate.slice(5) : 'Cart'}</span>
-                              </button>
-                            );
-                          })()}
-                        </div>
+                        (() => {
+                          const comp = getItemStockComposition(currentItem);
+                          const showFreshDates = !(comp.hasReturns && comp.freshQty === 0);
+                          return (
+                            <div className="flex flex-col items-center min-w-[100px]">
+                              {showFreshDates && (
+                                <>
+                                  {item.manufacturingDate ? (
+                                    <FreshnessBadge mfgDate={item.manufacturingDate} category={item.category} currentStock={item.currentStock} isDark={isDark} />
+                                  ) : (
+                                    <span className={`text-xs ${isDark ? 'text-gray-600' : 'text-gray-300'}`}>—</span>
+                                  )}
+                                  {item.manufacturingDate && <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 w-full text-center font-mono tracking-tight">{item.manufacturingDate}</p>}
+                                </>
+                              )}
+                              {comp.hasReturns && (
+                                <button
+                                  type="button"
+                                  onClick={() => setInspectReturnItem({ item: currentItem, comp })}
+                                  className={`${showFreshDates ? 'mt-1' : ''} inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-indigo-50/80 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer`}
+                                  title={`Returned on ${comp.lastDate || 'Recent'} from ${comp.lastCart || 'Cart'}. Click to inspect return details.`}
+                                >
+                                  <RotateCcw className="w-2.5 h-2.5 text-indigo-500 shrink-0" />
+                                  <span className="truncate max-w-[110px]">Ret: {comp.lastDate ? comp.lastDate.slice(5) : 'Cart'}</span>
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()
                       )}
                     </td>
                     <td className="px-2.5 py-2.5 align-middle whitespace-nowrap">
                       {isEditing ? (
-                        <input type="date" value={(editValues as any).expirationDate || ""} onChange={(e) => setEditValues({ ...editValues, expirationDate: e.target.value || null } as any)} className="w-32 px-1.5 py-1 rounded-lg border border-orange-300 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
+                        <input id="inventory-input-16" name="inventory_input_16" type="date" value={(editValues as any).expirationDate || ""} onChange={(e) => setEditValues({ ...editValues, expirationDate: e.target.value || null } as any)} className="w-32 px-1.5 py-1 rounded-lg border border-orange-300 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
                       ) : (
-                        <div className="flex flex-col items-center min-w-[100px]">
-                          {item.expirationDate ? (
-                            <ExpiryBadge expDate={item.expirationDate} currentStock={item.currentStock} isDark={isDark} />
-                          ) : (
-                            <span className={`text-xs ${isDark ? 'text-gray-600' : 'text-gray-300'}`}>—</span>
-                          )}
-                          {item.expirationDate && <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 w-full text-center font-mono tracking-tight">{item.expirationDate}</p>}
-                          {(() => {
-                            const comp = getItemStockComposition(currentItem);
-                            if (!comp.hasReturns) return null;
-                            return (
-                              <button
-                                type="button"
-                                onClick={() => setInspectReturnItem({ item: currentItem, comp })}
-                                className={`mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${comp.returnedBadgeStyle} hover:opacity-90 transition-opacity cursor-pointer`}
-                                title={`Returned Stock Expiry: ${comp.returnedExpiryDate || 'N/A'} (${comp.returnedExpiryLabel}). 48h safe holding limit post-shift.`}
-                              >
-                                <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
-                                <span>Ret: {comp.returnedExpiryLabel || '48h limit'}</span>
-                              </button>
-                            );
-                          })()}
-                        </div>
+                        (() => {
+                          const comp = getItemStockComposition(currentItem);
+                          const showFreshDates = !(comp.hasReturns && comp.freshQty === 0);
+                          return (
+                            <div className="flex flex-col items-center min-w-[100px]">
+                              {showFreshDates && (
+                                <>
+                                  {item.expirationDate ? (
+                                    <ExpiryBadge expDate={item.expirationDate} currentStock={item.currentStock} isDark={isDark} />
+                                  ) : (
+                                    <span className={`text-xs ${isDark ? 'text-gray-600' : 'text-gray-300'}`}>—</span>
+                                  )}
+                                  {item.expirationDate && <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 w-full text-center font-mono tracking-tight">{item.expirationDate}</p>}
+                                </>
+                              )}
+                              {comp.hasReturns && (
+                                <button
+                                  type="button"
+                                  onClick={() => setInspectReturnItem({ item: currentItem, comp })}
+                                  className={`${showFreshDates ? 'mt-1' : ''} inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${comp.returnedBadgeStyle} hover:opacity-90 transition-opacity cursor-pointer`}
+                                  title={`Returned Stock Expiry: ${comp.returnedExpiryDate || 'N/A'} (${comp.returnedExpiryLabel}). 48h safe holding limit post-shift.`}
+                                >
+                                  <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
+                                  <span>Ret: {comp.returnedExpiryLabel || '48h limit'}</span>
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()
                       )}
                     </td>
                     <td className="px-2 py-2.5 align-middle text-center whitespace-nowrap">
                       {isEditing ? (
-                        <input type="date" value={(editValues as any).releasedDate || ""} max={today} onChange={(e) => setEditValues({ ...editValues, releasedDate: e.target.value || null } as any)} className="w-32 px-1.5 py-1 rounded-lg border border-orange-300 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
+                        <input id="inventory-input-17" name="inventory_input_17" type="date" value={(editValues as any).releasedDate || ""} max={today} onChange={(e) => setEditValues({ ...editValues, releasedDate: e.target.value || null } as any)} className="w-32 px-1.5 py-1 rounded-lg border border-orange-300 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
                       ) : (
                         <span className={`text-[11px] font-mono ${item.releasedDate ? 'text-gray-600 dark:text-gray-400' : isDark ? 'text-gray-600' : 'text-gray-400'}`}>{item.releasedDate || '—'}</span>
                       )}
@@ -2151,6 +2192,8 @@ export function Inventory() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
                 <input
+                  id="inventory-input-18"
+                  name="inventory_input_18"
                   type="text"
                   placeholder="Search quarantined products or batch details..."
                   value={quarantineSearch}
@@ -2455,8 +2498,10 @@ export function Inventory() {
 
                 return (
                   <div key={field.key}>
-                    <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">{field.label}</label>
+                    <label htmlFor="inventory-input-19" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">{field.label}</label>
                     <input
+                      id="inventory-input-19"
+                      name="inventory_input_19"
                       type="text"
                       inputMode={field.type === "numeric" ? "numeric" : undefined}
                       placeholder={field.placeholder}
@@ -2488,8 +2533,10 @@ export function Inventory() {
               })}
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">Category</label>
+                <label htmlFor="inventory-select-20" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">Category</label>
                 <select
+                  id="inventory-select-20"
+                  name="inventory_select_20"
                   value={newItem.category || "siomai"}
                   onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
                   className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -2617,6 +2664,8 @@ export function Inventory() {
                   </div>
                 </div>
                 <input
+                  id="inventory-input-21"
+                  name="inventory_input_21"
                   type="number"
                   min={1}
                   placeholder="Enter quantity to add (e.g. 50)..."
@@ -2641,6 +2690,8 @@ export function Inventory() {
                 <div className="flex items-center justify-between">
                   <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-800 dark:text-gray-200">
                     <input
+                      id="inventory-input-22"
+                      name="inventory_input_22"
                       type="checkbox"
                       checked={updateFreshBatch}
                       onChange={(e) => setUpdateFreshBatch(e.target.checked)}
@@ -2654,10 +2705,12 @@ export function Inventory() {
                 {updateFreshBatch && (
                   <div className="grid grid-cols-2 gap-2 p-2.5 bg-blue-50/60 dark:bg-blue-950/20 rounded-lg border border-blue-200/60 dark:border-blue-900/40 animate-in fade-in">
                     <div>
-                      <label className="text-[11px] font-medium text-gray-600 dark:text-gray-300 block mb-1">
+                      <label htmlFor="inventory-input-23" className="text-[11px] font-medium text-gray-600 dark:text-gray-300 block mb-1">
                         Batch / Prep Date
                       </label>
                       <input
+                        id="inventory-input-23"
+                        name="inventory_input_23"
                         type="date"
                         max={today}
                         value={restockBatchDate}
@@ -2666,10 +2719,12 @@ export function Inventory() {
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium text-gray-600 dark:text-gray-300 block mb-1">
+                      <label htmlFor="inventory-input-24" className="text-[11px] font-medium text-gray-600 dark:text-gray-300 block mb-1">
                         Shelf Expiry Date
                       </label>
                       <input
+                        id="inventory-input-24"
+                        name="inventory_input_24"
                         type="date"
                         min={restockBatchDate || today}
                         value={restockExpiryDate}
@@ -3018,6 +3073,8 @@ export function Inventory() {
                   </div>
                 </div>
                 <input
+                  id="inventory-input-25"
+                  name="inventory_input_25"
                   type="number"
                   min={1}
                   max={Number(itemToDispose.item.currentStock || 1)}
@@ -3030,10 +3087,12 @@ export function Inventory() {
 
               {/* Reason Selector */}
               <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                <label htmlFor="inventory-select-26" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                   Reason for Disposal / Write-Off
                 </label>
                 <select
+                  id="inventory-select-26"
+                  name="inventory_select_26"
                   value={disposeReason}
                   onChange={(e) => setDisposeReason(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-gray-900 dark:text-white focus:ring-2 focus:ring-rose-500"
@@ -3050,6 +3109,8 @@ export function Inventory() {
               <div className="p-3 rounded-xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 space-y-2">
                 <label className="flex items-start gap-2 cursor-pointer">
                   <input
+                    id="inventory-input-27"
+                    name="inventory_input_27"
                     type="checkbox"
                     checked={recordLossExpense}
                     onChange={(e) => setRecordLossExpense(e.target.checked)}
@@ -3154,10 +3215,12 @@ export function Inventory() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Expense Date */}
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  <label htmlFor="inventory-input-28" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                     Expense Recording Date
                   </label>
                   <input
+                    id="inventory-input-28"
+                    name="inventory_input_28"
                     type="date"
                     value={expenseForm.date}
                     max={today}
@@ -3168,10 +3231,12 @@ export function Inventory() {
 
                 {/* Expense Category */}
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  <label htmlFor="inventory-input-29" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                     Financial Ledger Category
                   </label>
                   <input
+                    id="inventory-input-29"
+                    name="inventory_input_29"
                     type="text"
                     value={expenseForm.category}
                     readOnly
@@ -3203,6 +3268,8 @@ export function Inventory() {
                     </button>
                   </div>
                   <input
+                    id="inventory-input-30"
+                    name="inventory_input_30"
                     type="number"
                     min={1}
                     max={selectedQuarantineItem.quantityAtRisk}
@@ -3217,10 +3284,12 @@ export function Inventory() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  <label htmlFor="inventory-input-31" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                     Unit Cost Valuation (₱/{selectedQuarantineItem.unit})
                   </label>
                   <input
+                    id="inventory-input-31"
+                    name="inventory_input_31"
                     type="number"
                     step="0.25"
                     min={0}
@@ -3237,12 +3306,14 @@ export function Inventory() {
 
               {/* Total Financial Loss Amount */}
               <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                <label htmlFor="inventory-input-32" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                   Total Write-Off Expense (₱)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-400">₱</span>
                   <input
+                    id="inventory-input-32"
+                    name="inventory_input_32"
                     type="number"
                     step="0.01"
                     min={0}
@@ -3258,10 +3329,12 @@ export function Inventory() {
 
               {/* Description / Ledger Audit Note */}
               <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                <label htmlFor="inventory-input-33" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                   Expense Description & Audit Note
                 </label>
                 <input
+                  id="inventory-input-33"
+                  name="inventory_input_33"
                   type="text"
                   value={expenseForm.description}
                   onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
@@ -3274,6 +3347,8 @@ export function Inventory() {
               <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 space-y-1.5">
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
+                    id="inventory-input-34"
+                    name="inventory_input_34"
                     type="checkbox"
                     checked={expenseForm.deductFromStock}
                     onChange={(e) => setExpenseForm({ ...expenseForm, deductFromStock: e.target.checked })}
@@ -3294,6 +3369,8 @@ export function Inventory() {
               <div className="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 space-y-1.5">
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
+                    id="inventory-input-35"
+                    name="inventory_input_35"
                     type="checkbox"
                     checked={expenseForm.approveQuarantineBin}
                     onChange={(e) => setExpenseForm({ ...expenseForm, approveQuarantineBin: e.target.checked })}

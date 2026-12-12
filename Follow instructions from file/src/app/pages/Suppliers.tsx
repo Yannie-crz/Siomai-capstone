@@ -340,8 +340,10 @@ export function Suppliers() {
                 { label: "Last Order Date", key: "lastOrderDate", type: "date" },
               ].map((f) => (
                 <div key={f.key}>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">{f.label}</label>
+                  <label htmlFor="suppliers-input-1" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">{f.label}</label>
                   <input
+                    id="suppliers-input-1"
+                    name="suppliers_input_1"
                     type={f.type}
                     value={(form as Record<string, string | number>)[f.key] as string}
                     onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
@@ -376,6 +378,8 @@ export function Suppliers() {
               {poItems.map((item, idx) => (
                 <div key={idx} className="flex gap-2">
                   <select
+                    id="suppliers-select-2"
+                    name="suppliers_select_2"
                     value={item.item}
                     onChange={(e) => { const n = [...poItems]; n[idx].item = e.target.value; setPoItems(n); }}
                     className="flex-1 px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -384,6 +388,8 @@ export function Suppliers() {
                     {showPO.products.map((p) => <option key={p} value={p}>{p}</option>)}
                   </select>
                   <input
+                    id="suppliers-input-3"
+                    name="suppliers_input_3"
                     type="text"
                     inputMode="numeric"
                     placeholder="Qty"

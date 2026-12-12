@@ -560,6 +560,9 @@ export function Production() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
             <input
+              id="production-search"
+              name="productionSearch"
+              aria-label="Search production batches"
               type="text"
               placeholder="Search batch code, variety, inspector, or notes..."
               value={searchQuery}
@@ -569,6 +572,9 @@ export function Production() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full sm:w-auto">
             <select
+              id="production-location-filter"
+              name="locationFilter"
+              aria-label="Filter by storage location"
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-950 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 text-gray-700 dark:text-gray-300 font-medium"
@@ -582,6 +588,9 @@ export function Production() {
             </select>
 
             <select
+              id="production-status-filter"
+              name="statusFilter"
+              aria-label="Filter by batch status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-950 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 text-gray-700 dark:text-gray-300 font-medium"
@@ -1027,11 +1036,13 @@ export function Production() {
                 <form id="create-batch-form" onSubmit={handleCreateBatch} className="space-y-3.5 text-xs sm:text-sm">
                   {/* Product SKU Selector */}
                   <div>
-                    <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    <label htmlFor="production-select-1" className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
                       Product Item / Variety
                     </label>
                     <div className="relative">
                       <select
+                        id="production-select-1"
+                        name="production_select_1"
                         value={formProductId}
                         onChange={(e) => setFormProductId(e.target.value)}
                         className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-gray-900 dark:text-white font-medium text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none appearance-none cursor-pointer"
@@ -1086,6 +1097,8 @@ export function Production() {
                         </div>
                       </div>
                       <input
+                        id="production-input-2"
+                        name="production_input_2"
                         type="number"
                         min={1}
                         step={1}
@@ -1136,6 +1149,8 @@ export function Production() {
                         </div>
                       </div>
                       <input
+                        id="production-input-3"
+                        name="production_input_3"
                         type="number"
                         min={0}
                         max={365}
@@ -1168,10 +1183,12 @@ export function Production() {
                   {/* Production Date & Calculated Expiry (Responsive Stack on Mobile) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                      <label htmlFor="production-input-4" className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
                         Production Date
                       </label>
                       <input
+                        id="production-input-4"
+                        name="production_input_4"
                         type="date"
                         value={formProdDate}
                         onChange={(e) => setFormProdDate(e.target.value)}
@@ -1191,11 +1208,13 @@ export function Production() {
 
                   {/* Cold Storage Location */}
                   <div>
-                    <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    <label htmlFor="production-select-5" className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
                       Initial Cold Storage Allocation
                     </label>
                     <div className="relative">
                       <select
+                        id="production-select-5"
+                        name="production_select_5"
                         value={formLocation}
                         onChange={(e) => setFormLocation(e.target.value as StorageLocation)}
                         className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-gray-900 dark:text-white font-medium text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none appearance-none cursor-pointer"
@@ -1212,10 +1231,12 @@ export function Production() {
 
                   {/* Kitchen Notes */}
                   <div>
-                    <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    <label htmlFor="production-input-6" className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
                       Batch Notes / Steam Run Details (Optional)
                     </label>
                     <input
+                      id="production-input-6"
+                      name="production_input_6"
                       type="text"
                       placeholder="e.g. Standard morning steam run. Heavy garlic seasoning."
                       value={formNotes}
@@ -1391,6 +1412,8 @@ export function Production() {
                 {/* Accessible Styled Select Dropdown (With Custom Chevron) */}
                 <div className="relative">
                   <select
+                    id="production-select-7"
+                    name="production_select_7"
                     value={targetLocation}
                     onChange={(e) => setTargetLocation(e.target.value as StorageLocation)}
                     className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-gray-900 dark:text-white font-medium text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none appearance-none cursor-pointer"

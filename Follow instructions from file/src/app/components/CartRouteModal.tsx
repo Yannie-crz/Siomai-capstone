@@ -1241,6 +1241,8 @@ export default function CartRouteModal({ open, onClose, cart, sales, locationHis
                   <Calendar className="w-3.5 h-3.5 text-orange-500 shrink-0" />
                   <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400">Shift Day:</span>
                   <select
+                    id="cartroutemodal-select-1"
+                    name="cartroutemodal_select_1"
                     value={activeDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
                     className="bg-transparent text-xs font-bold text-gray-800 dark:text-gray-200 focus:outline-none cursor-pointer max-w-[280px]"
@@ -1291,6 +1293,8 @@ export default function CartRouteModal({ open, onClose, cart, sales, locationHis
                 Shift Day:
               </span>
               <select
+                id="cartroutemodal-select-2"
+                name="cartroutemodal_select_2"
                 value={activeDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
                 className="bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-800 dark:text-gray-200 rounded-lg px-2.5 py-1 focus:outline-none cursor-pointer max-w-[230px] truncate"

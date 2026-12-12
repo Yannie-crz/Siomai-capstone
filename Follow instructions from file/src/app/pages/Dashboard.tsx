@@ -390,6 +390,8 @@ export function Dashboard() {
                 <div className="flex items-center gap-2 p-1 rounded-lg border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs shadow-xs">
                   <span className="text-gray-400 pl-1 font-medium">From:</span>
                   <input
+                    id="dashboard-input-1"
+                    name="dashboard_input_1"
                     type="date"
                     value={customStartDate}
                     onChange={(e) => setCustomStartDate(e.target.value)}
@@ -397,6 +399,8 @@ export function Dashboard() {
                   />
                   <span className="text-gray-400 font-medium">To:</span>
                   <input
+                    id="dashboard-input-2"
+                    name="dashboard_input_2"
                     type="date"
                     value={customEndDate}
                     onChange={(e) => setCustomEndDate(e.target.value)}

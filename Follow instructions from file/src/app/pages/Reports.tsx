@@ -1668,6 +1668,8 @@ export function Reports() {
           <div className="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-gray-200 dark:border-slate-800 text-xs shadow-xs animate-in fade-in duration-200">
             <span className="font-semibold text-gray-600 dark:text-gray-400">Date Range:</span>
             <input
+              id="reports-input-1"
+              name="reports_input_1"
               type="date"
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
@@ -1675,6 +1677,8 @@ export function Reports() {
             />
             <span className="text-gray-400 font-medium">to</span>
             <input
+              id="reports-input-2"
+              name="reports_input_2"
               type="date"
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}

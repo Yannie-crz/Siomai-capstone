@@ -985,6 +985,8 @@ const MultiCartMap = ({
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
+                id="locationmonitoring-input-1"
+                name="locationmonitoring_input_1"
                 type="text"
                 value={dropbarSearch}
                 onChange={(e) => setDropbarSearch(e.target.value)}
@@ -2242,6 +2244,8 @@ export function LocationMonitoring() {
             {/* Right Controls: Grid Zone Selector & Grid Toggle */}
             <div className="flex items-center gap-2 w-full lg:w-auto">
               <select
+                id="locationmonitoring-select-2"
+                name="locationmonitoring_select_2"
                 value={selectedQuadrantFilter}
                 onChange={(e) => {
                   setSelectedQuadrantFilter(e.target.value);
@@ -2955,10 +2959,12 @@ export function LocationMonitoring() {
               {/* Admin: Cart / Vendor Selector */}
               {isAdmin && (carts || []).length > 0 && (
                 <div>
-                  <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 block mb-1">
+                  <label htmlFor="locationmonitoring-select-3" className="text-xs font-semibold text-gray-600 dark:text-gray-400 block mb-1">
                     Assign to Cart / Vendor
                   </label>
                   <select
+                    id="locationmonitoring-select-3"
+                    name="locationmonitoring_select_3"
                     value={selectedVendorId}
                     onChange={(e) => setSelectedVendorId(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-950 text-sm text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
@@ -2975,10 +2981,12 @@ export function LocationMonitoring() {
 
               {/* Landmark Quick-Picker Dropdown */}
               <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                <label htmlFor="locationmonitoring-select-4" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                   Bacolod Landmark / Hub (Auto-Fills Position)
                 </label>
                 <select
+                  id="locationmonitoring-select-4"
+                  name="locationmonitoring_select_4"
                   value={selectedLandmark}
                   onChange={(e) => handleSelectLandmark(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -2995,10 +3003,12 @@ export function LocationMonitoring() {
 
               {/* Location Name / Description Input */}
               <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                <label htmlFor="locationmonitoring-input-5" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                   Location / Stall Description
                 </label>
                 <input
+                  id="locationmonitoring-input-5"
+                  name="locationmonitoring_input_5"
                   type="text"
                   placeholder="e.g. Bacolod Public Plaza, Lacson St., Burgos Market"
                   value={form.location}
@@ -3010,8 +3020,10 @@ export function LocationMonitoring() {
               {/* Date & Daily Sales Grid */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">Deployment Date</label>
+                  <label htmlFor="locationmonitoring-input-6" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">Deployment Date</label>
                   <input
+                    id="locationmonitoring-input-6"
+                    name="locationmonitoring_input_6"
                     type="date"
                     value={form.date}
                     onChange={(e) => setForm({ ...form, date: e.target.value })}
@@ -3019,8 +3031,10 @@ export function LocationMonitoring() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">Initial Daily Sales (₱)</label>
+                  <label htmlFor="locationmonitoring-input-7" className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">Initial Daily Sales (₱)</label>
                   <input
+                    id="locationmonitoring-input-7"
+                    name="locationmonitoring_input_7"
                     type="text"
                     inputMode="numeric"
                     placeholder="0"
@@ -3048,8 +3062,10 @@ export function LocationMonitoring() {
                 {showAdvancedCoords && (
                   <div className="grid grid-cols-2 gap-3 mt-2.5 p-3 rounded-xl bg-gray-50/70 dark:bg-slate-950/50 border border-gray-100 dark:border-slate-800">
                     <div>
-                      <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block mb-1">Latitude</label>
+                      <label htmlFor="locationmonitoring-input-8" className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block mb-1">Latitude</label>
                       <input
+                        id="locationmonitoring-input-8"
+                        name="locationmonitoring_input_8"
                         type="text"
                         inputMode="decimal"
                         placeholder="10.6676"
@@ -3059,8 +3075,10 @@ export function LocationMonitoring() {
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block mb-1">Longitude</label>
+                      <label htmlFor="locationmonitoring-input-9" className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block mb-1">Longitude</label>
                       <input
+                        id="locationmonitoring-input-9"
+                        name="locationmonitoring_input_9"
                         type="text"
                         inputMode="decimal"
                         placeholder="122.9456"

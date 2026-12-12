@@ -1219,6 +1219,8 @@ export function Sales() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
             <input
+              id="sales-input-1"
+              name="sales_input_1"
               type="text"
               placeholder="Search products, receipts, carts, or vendors..."
               value={search}
@@ -1251,6 +1253,8 @@ export function Sales() {
             )}
             <Filter className="w-4 h-4 text-gray-400 dark:text-gray-500 flex-shrink-0" />
             <input
+              id="sales-input-2"
+              name="sales_input_2"
               type="date"
               value={filterDate}
               onChange={(e) => setFilterDate(e.target.value)}
@@ -1258,6 +1262,8 @@ export function Sales() {
             />
             <span className="text-gray-400 dark:text-gray-500 text-sm">to</span>
             <input
+              id="sales-input-3"
+              name="sales_input_3"
               type="date"
               value={filterDateTo}
               onChange={(e) => setFilterDateTo(e.target.value)}
@@ -1265,6 +1271,8 @@ export function Sales() {
             />
             {isAdmin && cartFilterOptions.length > 0 && (
               <select
+                id="sales-select-4"
+                name="sales_select_4"
                 value={selectedCartFilter}
                 onChange={(e) => setSelectedCartFilter(e.target.value)}
                 className="px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 text-gray-700 dark:text-gray-300 font-medium"
@@ -1556,6 +1564,8 @@ export function Sales() {
                 {isAdmin && (
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide whitespace-nowrap">
                     <input
+                      id="sales-input-5"
+                      name="sales_input_5"
                       type="checkbox"
                       checked={filtered.length > 0 && filtered.every((t) => selectedTxnIds.has(t.id))}
                       onChange={(e) => {
@@ -1601,6 +1611,8 @@ export function Sales() {
                         {isAdmin && (
                           <td className="px-4 py-3">
                             <input
+                              id="sales-input-6"
+                              name="sales_input_6"
                               type="checkbox"
                               checked={group.every((t) => selectedTxnIds.has(t.id))}
                               onChange={(e) => {
@@ -1920,6 +1932,8 @@ export function Sales() {
                           −
                         </button>
                         <input
+                          id="sales-input-7"
+                          name="sales_input_7"
                           type="number"
                           min={1}
                           value={qty === 0 ? "" : qty}
@@ -2206,8 +2220,10 @@ export function Sales() {
                 {/* Cash Received and Change Due Calculation */}
                 <div className="mt-3 pt-3 border-t border-gray-200 dark:border-slate-800 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-semibold text-gray-600 dark:text-gray-400">Cash Received (₱):</label>
+                    <label htmlFor="sales-input-8" className="text-xs font-semibold text-gray-600 dark:text-gray-400">Cash Received (₱):</label>
                     <input
+                      id="sales-input-8"
+                      name="sales_input_8"
                       type="number"
                       min={0}
                       step="any"
@@ -2367,10 +2383,12 @@ export function Sales() {
                   >
                     <div className="flex items-center gap-2">
                       <div className="flex-1 min-w-0">
-                        <label className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 block mb-0.5 uppercase tracking-wide">
+                        <label htmlFor="sales-input-9" className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 block mb-0.5 uppercase tracking-wide">
                           Sauce / Add-on Name
                         </label>
                         <input
+                          id="sales-input-9"
+                          name="sales_input_9"
                           type="text"
                           value={item.name}
                           onChange={(e) => {
@@ -2382,10 +2400,12 @@ export function Sales() {
                         />
                       </div>
                       <div className="w-24 shrink-0">
-                        <label className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 block mb-0.5 uppercase tracking-wide">
+                        <label htmlFor="sales-input-10" className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 block mb-0.5 uppercase tracking-wide">
                           Price (₱)
                         </label>
                         <input
+                          id="sales-input-10"
+                          name="sales_input_10"
                           type="number"
                           min="0"
                           step="1"
