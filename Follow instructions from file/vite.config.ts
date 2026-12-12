@@ -6,20 +6,21 @@ import { visualizer } from 'rollup-plugin-visualizer'
 import fs from 'fs'
 import { execSync } from 'child_process'
 
-function getGitShortSha(): string {
-  const envSha =
-    process.env.RENDER_GIT_COMMIT ||
-    process.env.VERCEL_GIT_COMMIT_SHA ||
-    process.env.GITHUB_SHA ||
-    process.env.VITE_GIT_COMMIT
-  if (envSha) return envSha.trim().slice(0, 7)
+const BASE_COMMIT_COUNT = 499
+
+function getDynamicPatch(fallbackPatch: number): number {
   try {
-    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+    const raw = execSync('git rev-list --count HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
       .toString()
       .trim()
+    const count = parseInt(raw, 10)
+    if (!isNaN(count) && count > BASE_COMMIT_COUNT) {
+      return count - BASE_COMMIT_COUNT
+    }
   } catch (_) {
-    return ''
+    // Shallow clone or non-git build fallback
   }
+  return fallbackPatch
 }
 
 function getBuildInfo(env: Record<string, string>) {
@@ -29,10 +30,15 @@ function getBuildInfo(env: Record<string, string>) {
     if (pkg.version) pkgVersion = pkg.version
   } catch (_) {}
 
-  const rawVersion = env.VITE_APP_VERSION || process.env.VITE_APP_VERSION || pkgVersion
-  const baseVersion = rawVersion.startsWith('v') ? rawVersion : `v${rawVersion}`
-  const sha = getGitShortSha()
-  const appVersion = sha ? `${baseVersion} (${sha})` : baseVersion
+  const explicit = env.VITE_APP_VERSION || process.env.VITE_APP_VERSION
+  if (explicit) {
+    const appVersion = explicit.startsWith('v') ? explicit : `v${explicit}`
+    return { buildNumber: appVersion, appVersion }
+  }
+
+  const [major = '2', minor = '6', patch = '0'] = pkgVersion.replace(/^v/, '').split('.')
+  const dynamicPatch = getDynamicPatch(parseInt(patch, 10) || 0)
+  const appVersion = `v${major}.${minor}.${dynamicPatch}`
 
   return {
     buildNumber: appVersion,
