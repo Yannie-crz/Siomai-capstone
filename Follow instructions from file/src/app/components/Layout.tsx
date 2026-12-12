@@ -184,7 +184,7 @@ export function Layout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors group relative ${
                   isActive
-                    ? "bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-white font-semibold"
+                    ? "bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 font-semibold"
                     : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/60 hover:text-gray-900 dark:hover:text-white font-medium"
                 }`
               }
@@ -199,9 +199,6 @@ export function Layout() {
                     <span className="bg-red-500 text-white text-[11px] rounded-full px-1.5 py-0.2 min-w-[18px] text-center font-bold flex-shrink-0">
                       {lowStockItems.length}
                     </span>
-                  )}
-                  {isActive && (
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r bg-orange-500 dark:bg-orange-400" />
                   )}
                 </>
               )}
