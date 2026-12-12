@@ -2750,7 +2750,6 @@ export function LocationMonitoring() {
                     ? isDark ? "bg-slate-800/50 border-orange-500/20" : "bg-orange-50/40 border-orange-200/50"
                     : isDark ? "bg-slate-950" : "bg-gray-50/60"
                 }`}
-                onClick={() => setSelectedLoc(selectedLoc?.id === loc.id ? null : loc)}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
