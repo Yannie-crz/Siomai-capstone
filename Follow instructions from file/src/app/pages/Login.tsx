@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { Eye, EyeOff, Lock, Mail, Shield, ShoppingCart, CheckCircle, Loader2, AlertTriangle, X, Sun, Moon, ShieldAlert, Clock } from "lucide-react";
 import { useApp } from "../context/AppContext";
-import { APP_VERSION, BUILD_NUMBER } from "../version";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 
@@ -402,8 +401,6 @@ export function Login() {
 
         <p className="text-center text-xs text-gray-400 dark:text-gray-500 mt-5 flex items-center justify-center gap-2">
           <span>© 2026 BCD Siomai · All rights reserved</span>
-          <span>·</span>
-          <span className="font-mono font-medium text-gray-500 dark:text-gray-400">{APP_VERSION}</span>
         </p>
       </div>
 

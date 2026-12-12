@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router";
 import { User, Bell, Shield, Store, Save, Eye, EyeOff, Lock, Moon, Sun, UserPlus, Trash2, RotateCcw, Plus, KeyRound, CheckCircle, Loader2, AlertCircle, X, Volume2, VolumeX, Sparkles, Tag, Percent } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "../context/AppContext";
-import { APP_VERSION, BUILD_NUMBER } from "../version";
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:4000';
 
@@ -1053,10 +1052,6 @@ export function Settings() {
                     <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-800'}`}>System & Business Configuration</h3>
                     <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Manage business details and cart fleet units</p>
                   </div>
-                </div>
-                <div className="hidden sm:flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-full border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/60 shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="font-semibold text-gray-700 dark:text-gray-300">{APP_VERSION}</span>
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
