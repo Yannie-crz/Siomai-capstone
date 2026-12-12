@@ -320,11 +320,14 @@ export function Login() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">Email Address</label>
+              <label htmlFor="login-email" className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">Email Address</label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
+                  id="login-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={lockoutSeconds > 0 || loading}
@@ -335,11 +338,14 @@ export function Login() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">Password</label>
+              <label htmlFor="login-password" className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 block">Password</label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
+                  id="login-password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={lockoutSeconds > 0 || loading}
@@ -460,13 +466,16 @@ export function Login() {
                 )}
 
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
+                  <label htmlFor="forgot-email" className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
                     Vendor Email Address
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
+                      id="forgot-email"
+                      name="forgotEmail"
                       type="email"
+                      autoComplete="email"
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
                       placeholder="e.g. vendor@example.com"
