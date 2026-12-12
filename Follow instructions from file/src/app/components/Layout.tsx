@@ -184,7 +184,7 @@ export function Layout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors group relative ${
                   isActive
-                    ? "bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 font-semibold"
+                    ? "bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-white font-semibold"
                     : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/60 hover:text-gray-900 dark:hover:text-white font-medium"
                 }`
               }
@@ -192,7 +192,7 @@ export function Layout() {
               {({ isActive }) => (
                 <>
                   <item.icon className={`w-4 h-4 flex-shrink-0 transition-colors ${
-                    isActive ? "text-orange-600 dark:text-orange-400" : "text-gray-400 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    isActive ? "text-gray-900 dark:text-white" : "text-gray-400 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
                   }`} />
                   {sidebarOpen && <span className="whitespace-nowrap flex-1">{item.label}</span>}
                   {item.path === "/inventory" && lowStockItems.length > 0 && sidebarOpen && (
