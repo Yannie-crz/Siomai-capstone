@@ -211,27 +211,6 @@ function cleanStaleAttempts() {
 }
 setInterval(cleanStaleAttempts, 5 * 60 * 1000);
 
-app.post("/api/login", async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) return res.status(400).json({ error: "Missing credentials" });
-  
-  const normalizedEmail = email.trim().toLowerCase();
-  const rawIp = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || req.ip || 'local';
-  const clientIp = String(rawIp).split(',')[0].trim();
-  const attemptKey = `${normalizedEmail}:${clientIp}`;
-
-  const now = Date.now();
-  const attemptRecord = loginAttempts.get(attemptKey);
-  if (attemptRecord && now < attemptRecord.lockedUntil) {
-    const remainingSecs = Math.ceil((attemptRecord.lockedUntil - now) / 1000);
-    return res.status(429).json({
-      error: `Too many failed login attempts. Account temporarily locked. Please wait ${remainingSecs} second${remainingSecs > 1 ? 's' : ''} before trying again.`,
-      locked: true,
-      retryAfter: remainingSecs,
-      attemptsRemaining: 0,
-    });
-  }
-
 // ============================================================================
 // Separated Account Tables (`admins` & `vendors`) + Dedicated `returns` Helpers
 // Uses `admins`, `vendors`, and `returns` tables with safe fallback to `users`
@@ -298,6 +277,27 @@ async function syncSeparatedAccountTable(role, op, payload, id) {
     // Non-fatal if separated tables are not yet migrated in Supabase
   }
 }
+
+app.post("/api/login", async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) return res.status(400).json({ error: "Missing credentials" });
+  
+  const normalizedEmail = email.trim().toLowerCase();
+  const rawIp = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || req.ip || 'local';
+  const clientIp = String(rawIp).split(',')[0].trim();
+  const attemptKey = `${normalizedEmail}:${clientIp}`;
+
+  const now = Date.now();
+  const attemptRecord = loginAttempts.get(attemptKey);
+  if (attemptRecord && now < attemptRecord.lockedUntil) {
+    const remainingSecs = Math.ceil((attemptRecord.lockedUntil - now) / 1000);
+    return res.status(429).json({
+      error: `Too many failed login attempts. Account temporarily locked. Please wait ${remainingSecs} second${remainingSecs > 1 ? 's' : ''} before trying again.`,
+      locked: true,
+      retryAfter: remainingSecs,
+      attemptsRemaining: 0,
+    });
+  }
 
   try {
     const user = await findAccountByEmail(normalizedEmail);
